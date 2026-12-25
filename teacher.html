@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Platform — Teacher Dashboard (Grade 6)</title>
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(15,23,42,.08); overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td { text-align:left; padding:10px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+    button { padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-family:inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h1 style="margin:0;">Teacher Dashboard</h1>
+        <p style="margin:4px 0 0;color:#475569;">Grade 6 Glencoe Math Course 1: curriculum coverage &amp; local practice logs.</p>
+      </div>
+      <a href="index.html">← Student Portal</a>
+    </header>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-size:18px;">Recent Local Practice Scores</h2>
+        <div style="display:flex;gap:8px;"><button id="export-btn">Download CSV</button><button id="clear-logs-btn">Clear Logs</button></div>
+      </div>
+      <p style="color:#64748b;font-size:13px;margin:8px 0 0;">Scores are stored in this browser on this computer only.</p>
+      <table>
+        <thead><tr><th>Student</th><th>Mode</th><th>Chapter</th><th>Score</th><th>Review lessons</th><th>Date</th></tr></thead>
+        <tbody id="logs-body"></tbody>
+      </table>
+    </section>
+    <section class="card">
+      <h2 style="margin:0;font-size:18px;">Curriculum coverage</h2>
+      <table>
+        <thead><tr><th>Chapter</th><th>Lessons</th><th>Practice questions</th><th>Quiz questions</th></tr></thead>
+        <tbody id="coverage-body"></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="data/embedded-data.js"></script>
+  <script src="assets/js/auth-sync.js"></script>
+  <script>
+    function cell(tr,text){var td=document.createElement('td');td.textContent=text;tr.appendChild(td)}
+    var logs=window.MathStore.scores().slice().reverse();
+    var tbody=document.getElementById('logs-body');
+    if(!logs.length){var tr=document.createElement('tr');var td=document.createElement('td');td.colSpan=6;td.style.color='#64748b';td.textContent='No practice attempts recorded yet.';tr.appendChild(td);tbody.appendChild(tr)}
+    logs.forEach(function(r){var tr=document.createElement('tr');
+      cell(tr,r.studentName||'Student');cell(tr,r.mode||'quiz');cell(tr,r.chapterTitle||r.chapterId);
+      cell(tr,r.score+'/'+r.total+' ('+r.pct+'%)');cell(tr,(r.weak&&r.weak.length)?r.weak.join(', '):'—');
+      cell(tr,new Date(r.timestamp).toLocaleString());tbody.appendChild(tr)});
+    var cov=document.getElementById('coverage-body');
+    window.MATH_PLATFORM_DATA.grades.forEach(function(g){g.courses.forEach(function(c){c.chapters.forEach(function(ch){
+      var tr=document.createElement('tr');cell(tr,'Ch '+ch.number+': '+ch.title);cell(tr,ch.lessons.map(function(l){return l.code}).join(', '));cell(tr,ch.practice.length);cell(tr,ch.quiz.length);cov.appendChild(tr)})})});
+    document.getElementById('clear-logs-btn').addEventListener('click',function(){
+      if(confirm('Delete all saved scores on this computer?')){window.MathStore.clear();location.reload()}});
+    document.getElementById('export-btn').addEventListener('click',function(){
+      function q(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+      var rows=[['Student','Mode','Chapter','Score','Total','Percent','Review lessons','Date']];
+      window.MathStore.scores().forEach(function(r){rows.push([r.studentName,r.mode,r.chapterTitle,r.score,r.total,r.pct,(r.weak||[]).join(' '),r.timestamp])});
+      var blob=new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='grade6-scores.csv';document.body.appendChild(a);a.click();a.remove();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chutes & Ladders — Grade 6 Math</title>
+  <style>
+    :root {
+      --bg-1: #eef6ff;
+      --bg-2: #dbeafe;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --gold: #f59e0b;
+      --die-size: 110px;
+      --die-half: 55px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    header.topbar {
+      background: var(--card);
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border: none;
+      color: #fff;
+      background: linear-gradient(180deg, #3b82f6, var(--primary-dark));
+      box-shadow: 0 4px 0 #1e3a8a;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: linear-gradient(180deg, #3b82f6, var(--primary-dark));
+    }
+
+    /* Setup Screen */
+    .setup-panel {
+      max-width: 560px;
+      margin: 28px auto;
+      background: var(--card);
+      border: 2px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.09);
+    }
+
+    .setup-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+
+    .setup-panel p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .count-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .player-inputs {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #94a3b8;
+    }
+
+    .player-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .rule-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Arena */
+    .arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-card {
+      background: var(--card);
+      border: 2px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 680px;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #1e293b;
+      background: #fff;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .cell {
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      position: relative;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .cell.c0 { background: #ffffff; }
+    .cell.c1 { background: #eff6ff; }
+    .cell.c2 { background: #fefce8; }
+    .cell.c3 { background: #f0fdf4; }
+
+    .cell.start-cell {
+      background: #dcfce7;
+    }
+
+    .cell.goal-cell {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+    }
+
+    .cell-num {
+      font-size: clamp(0.62rem, 1.15vw, 0.85rem);
+      font-weight: 800;
+      color: #334155;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .cell-tag {
+      font-size: clamp(0.5rem, 0.9vw, 0.68rem);
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 5px;
+      align-self: flex-start;
+      z-index: 2;
+      line-height: 1.15;
+    }
+
+    .cell-tag.ladder {
+      background: rgba(22, 163, 74, 0.16);
+      color: #15803d;
+    }
+
+    .cell-tag.chute {
+      background: rgba(220, 38, 38, 0.15);
+      color: #b91c1c;
+    }
+
+    .cell-tag.goal {
+      background: #ca8a04;
+      color: #fff;
+    }
+
+    .overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+
+    /* Side Control Panel */
+    .side-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: var(--card);
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .turn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary-dark);
+    }
+
+    .status-banner {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e293b;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+
+    .status-banner.good {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .status-banner.warn {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    /* 3D Animated Die */
+    .die-stage {
+      height: 136px;
+      display: grid;
+      place-items: center;
+      perspective: 580px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .die-shadow {
+      position: absolute;
+      bottom: 6px;
+      width: 82px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.16);
+      filter: blur(3px);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .die-stage.rolling .die-shadow {
+      transform: scale(0.75);
+      opacity: 0.45;
+    }
+
+    .cube {
+      width: var(--die-size);
+      height: var(--die-size);
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateY(22deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1.28, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .cube.landed {
+      animation: dieBounce 0.32s ease;
+    }
+
+    @keyframes dieBounce {
+      0%   { scale: 1; }
+      50%  { scale: 1.13; }
+      100% { scale: 1; }
+    }
+
+    .face {
+      position: absolute;
+      width: var(--die-size);
+      height: var(--die-size);
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), inset 0 -3px 8px rgba(148, 163, 184, 0.25);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 13px;
+      place-items: center;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(var(--die-half)); }
+    .face-2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+    .face-3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+    .face-4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+    .face-5 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+    .face-6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+
+    .pip {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #1e293b;
+      opacity: 0;
+    }
+
+    .face-6 .pip {
+      background: #dc2626;
+    }
+
+    .face-1 .p5 { opacity: 1; width: 19px; height: 19px; }
+    .face-2 .p1, .face-2 .p9 { opacity: 1; }
+    .face-3 .p1, .face-3 .p5, .face-3 .p9 { opacity: 1; }
+    .face-4 .p1, .face-4 .p3, .face-4 .p7, .face-4 .p9 { opacity: 1; }
+    .face-5 .p1, .face-5 .p3, .face-5 .p5, .face-5 .p7, .face-5 .p9 { opacity: 1; }
+    .face-6 .p1, .face-6 .p3, .face-6 .p4, .face-6 .p6, .face-6 .p7, .face-6 .p9 { opacity: 1; }
+
+    .roll-btn {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      gap: 8px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.92rem;
+    }
+
+    .score-row.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      font-weight: 700;
+    }
+
+    .score-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mini-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 0 1px #64748b;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+      border: 2px solid #e2e8f0;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 6px 0 16px;
+      line-height: 1.4;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #166534;
+    }
+
+    .feedback-box.bad {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+    }
+
+    textarea.q-editor {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      margin: 10px 0 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== Kid characters ===== */
+    .board-stage { position: relative; max-width: 680px; margin: 0 auto; padding-top: 40px; }
+    .board-stage .board-wrap { max-width: none; margin: 0; }
+    .tokens-layer { inset: auto; left: 0; right: 0; top: 40px; bottom: 0; z-index: 6; }
+    .fx-layer { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; pointer-events: none; z-index: 8; }
+    .cell-trophy { position: absolute; right: 4px; bottom: 2px; font-size: clamp(0.9rem, 2vw, 1.5rem); z-index: 2; }
+    .cell-tag.start { background: rgba(22, 163, 74, 0.2); color: #166534; }
+
+    .token {
+      position: absolute;
+      width: 6.3%;
+      min-width: 24px;
+      transform: translate(-50%, -100%);
+      transition: left 0.34s cubic-bezier(0.3, 0.7, 0.3, 1), top 0.34s cubic-bezier(0.3, 0.7, 0.3, 1);
+      pointer-events: none;
+    }
+    .kid-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .kid-wrap { transform-origin: 50% 100%; }
+    .token.hop .kid-wrap { animation: kidHop 0.34s ease-out; }
+    @keyframes kidHop {
+      0%   { transform: translateY(0) scale(1.1, 0.88); }
+      40%  { transform: translateY(-34%) scale(0.94, 1.08); }
+      75%  { transform: translateY(0) scale(1.1, 0.88); }
+      100% { transform: none; }
+    }
+    .k-leg-l { transform-origin: 26px 58px; }
+    .k-leg-r { transform-origin: 34px 58px; }
+    .k-arm-l { transform-origin: 15.6px 41px; }
+    .k-arm-r { transform-origin: 44.4px 41px; }
+    .token.walking .k-leg-l, .token.walking .k-arm-r { animation: swingA 0.34s ease-in-out infinite; }
+    .token.walking .k-leg-r, .token.walking .k-arm-l { animation: swingB 0.34s ease-in-out infinite; }
+    .token.climbing .k-leg-l, .token.climbing .k-arm-r { animation-duration: 0.2s; }
+    .token.climbing .k-leg-r, .token.climbing .k-arm-l { animation-duration: 0.2s; }
+    @keyframes swingA { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+    @keyframes swingB { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+    .token.cheer .k-arm-l { animation: armUpL 0.28s ease-in-out infinite alternate; }
+    .token.cheer .k-arm-r { animation: armUpR 0.28s ease-in-out infinite alternate; }
+    @keyframes armUpL { from { transform: rotate(150deg); } to { transform: rotate(185deg); } }
+    @keyframes armUpR { from { transform: rotate(-150deg); } to { transform: rotate(-185deg); } }
+    .token.cheer .kid-wrap { animation: cheerJump 0.5s ease-in-out 3; }
+    @keyframes cheerJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30%); } }
+    .token.sad .kid-wrap { animation: sadShake 0.8s ease-in-out; }
+    @keyframes sadShake {
+      0%, 100% { transform: rotate(0); } 15% { transform: rotate(-9deg); } 35% { transform: rotate(9deg); }
+      55% { transform: rotate(-6deg); } 75% { transform: rotate(4deg); }
+    }
+    .token.sliding .kid-wrap { animation: slideSpin 1s ease-in-out; }
+    @keyframes slideSpin { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+
+    .token-tag {
+      position: absolute; bottom: calc(100% + 3px); left: 50%;
+      transform: translateX(-50%) scale(0.6);
+      opacity: 0; transition: opacity 0.2s, transform 0.2s;
+      padding: 2px 9px; border-radius: 999px; border: 2px solid #fff;
+      color: #fff; font-weight: 800; font-size: clamp(0.55rem, 1.2vw, 0.8rem);
+      white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+    }
+    .token.active .token-tag { opacity: 1; transform: translateX(-50%) scale(1); animation: tagBob 0.9s ease-in-out infinite; }
+    @keyframes tagBob { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 4px; } }
+    .bubble {
+      position: absolute; bottom: calc(100% + 28px); left: 50%;
+      transform: translateX(-50%) scale(0.5); opacity: 0;
+      background: #fff; border: 2px solid #1e293b; border-radius: 12px; padding: 3px 9px;
+      font-weight: 800; font-size: clamp(0.6rem, 1.3vw, 0.9rem); color: #0f172a; white-space: nowrap;
+      transition: opacity 0.18s, transform 0.18s; z-index: 3;
+    }
+    .bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .step-num {
+      position: absolute; left: 50%; bottom: 100%;
+      font-weight: 900; font-size: clamp(1rem, 2.6vw, 1.7rem);
+      color: var(--c, #f59e0b); -webkit-text-stroke: 3px #fff; paint-order: stroke fill;
+      text-shadow: 0 2px 0 rgba(15, 23, 42, 0.3);
+      animation: numFloat 0.8s ease-out forwards; z-index: 4;
+    }
+    @keyframes numFloat {
+      from { transform: translate(-50%, 0) scale(0.5); opacity: 1; }
+      30% { transform: translate(-50%, -10px) scale(1.3); opacity: 1; }
+      to { transform: translate(-50%, -34px) scale(1); opacity: 0; }
+    }
+    .spark { position: absolute; width: 9px; height: 9px; pointer-events: none; }
+    #fxFixed { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+    .confetti { position: absolute; top: 0; border-radius: 2px; }
+
+    /* Die extras */
+    .die-stage { height: 156px; }
+    .face { padding: 15px; }
+    .pip { width: 17px; height: 17px; }
+    .face-1 .p5 { width: 22px; height: 22px; }
+    .die-stage.rolling .cube { animation: dieJump 0.68s ease-in-out; }
+    @keyframes dieJump {
+      0% { translate: 0 0; } 25% { translate: 0 -42px; } 50% { translate: 0 0; }
+      70% { translate: 0 -16px; } 100% { translate: 0 0; }
+    }
+    .roll-pop {
+      position: absolute; right: 8%; top: 4%;
+      font-size: 4rem; font-weight: 900; color: #f59e0b;
+      -webkit-text-stroke: 4px #fff; paint-order: stroke fill;
+      text-shadow: 0 4px 0 #92400e; transform: scale(0) rotate(10deg);
+      pointer-events: none; z-index: 5;
+    }
+    .roll-pop.show { animation: popNum 1s ease-out forwards; }
+    @keyframes popNum {
+      0% { transform: scale(0) rotate(-20deg); opacity: 1; }
+      25% { transform: scale(1.35) rotate(10deg); opacity: 1; }
+      45% { transform: scale(1) rotate(8deg); opacity: 1; }
+      85% { transform: scale(1) rotate(8deg); opacity: 1; }
+      100% { transform: scale(0.8) rotate(8deg); opacity: 0; }
+    }
+
+    /* Setup cards */
+    .player-card { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 10px 12px; }
+    .player-card.need { border-color: #f87171; background: #fef2f2; animation: cardShake 0.4s; }
+    @keyframes cardShake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .pc-avatar { width: 50px; flex-shrink: 0; }
+    .pc-main { flex: 1; display: grid; gap: 8px; min-width: 0; }
+    .pc-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .pc-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .gender-toggle { display: flex; gap: 6px; }
+    .gbtn { padding: 7px 16px; border-radius: 999px; border: 2px solid var(--border); background: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .gbtn.boy.active { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .gbtn.girl.active { background: #fce7f3; border-color: #ec4899; color: #be185d; }
+    .skin-picks { display: flex; align-items: center; gap: 5px; }
+    .skin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #94a3b8; cursor: pointer; padding: 0; }
+    .skin.active { box-shadow: 0 0 0 3px var(--primary); }
+    .setup-error { display: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; font-weight: 700; font-size: 0.9rem; }
+    .setup-error.show { display: block; }
+    .mini-kid { width: 20px; flex-shrink: 0; display: inline-block; }
+    .turn-pill .mini-kid { width: 22px; }
+    .score-row .mini-kid { width: 22px; }
+    .winner-kid { width: 120px; margin: 0 auto 4px; animation: dance 0.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+    @keyframes dance { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-14px); } }
+    .winner-kid .k-arm-l { animation: armUpL 0.28s ease-in-out infinite alternate; }
+    .winner-kid .k-arm-r { animation: armUpR 0.28s ease-in-out infinite alternate; }
+    .winner-kid .k-leg-l { animation: swingA 0.3s ease-in-out infinite; }
+    .winner-kid .k-leg-r { animation: swingB 0.3s ease-in-out infinite; }
+    .tokens-layer.crowd .token { width: 5.3%; }
+    #questionPrompt{white-space:pre-line}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">100</div>
+        <div>
+          <h1>Chutes &amp; Ladders — Classroom Math Edition</h1>
+          <p>Roll the die, solve the question, and climb to 100!</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Math Platform</a>
+        <button class="btn" id="soundBtn" type="button">Sound: On</button>
+        <button class="btn" id="newGameBtn" type="button">New Game</button>
+      </div>
+    </header>
+
+    <!-- Player Setup Screen -->
+    <section class="setup-panel" id="setupPanel">
+      <h2>Set Up Players</h2>
+      <p>Choose 2 to 4 players or teams. Type each name and pick <strong>Boy</strong> or <strong>Girl</strong> so the right character walks for you!</p>
+
+      <div class="field-group">
+        <label>Number of Players / Teams</label>
+        <div class="count-pills" id="countPills">
+          <button class="pill active" type="button" data-count="2">2 Players</button>
+          <button class="pill" type="button" data-count="3">3 Players</button>
+          <button class="pill" type="button" data-count="4">4 Players</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Player Names &amp; Characters</label>
+        <div class="player-inputs" id="playerInputs"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="rule-toggle">
+          <input type="checkbox" id="requireAnswerCheck" checked />
+          Require a correct answer before moving the rolled spaces
+        </label>
+      </div>
+
+      <div class="setup-error" id="setupError"></div>
+      <button class="btn btn-primary" id="startGameBtn" type="button" style="width:100%; padding:13px; font-size:1.05rem;">
+        Start Game
+      </button>
+    </section>
+
+    <!-- Main Game Screen -->
+    <main class="arena hidden" id="gameArena">
+      <section class="board-card">
+        <div class="board-stage">
+          <div class="board-wrap" id="boardWrap">
+            <div class="board-grid" id="boardGrid"></div>
+            <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="tokens-layer" id="tokensLayer"></div>
+          <div class="fx-layer" id="fxLayer"></div>
+        </div>
+        <div class="legend">
+          <span><strong>Green Ladders:</strong> Climb up!</span>
+          <span><strong>Red Chutes:</strong> Slide down!</span>
+          <span><strong>Goal:</strong> Reach square 100</span>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="panel-box">
+          <div class="turn-header">
+            <span class="turn-pill" id="turnPill">
+              <span class="mini-kid" id="turnKid"></span>
+              <span id="turnName">Player 1</span>
+            </span>
+            <span id="rollCountLabel" style="font-size:0.82rem; color:var(--muted); font-weight:700;">Turn 1</span>
+          </div>
+
+          <div class="status-banner" id="statusBanner">
+            Click Roll Die to start the turn!
+          </div>
+
+          <div class="die-stage" id="dieStage">
+            <div class="cube" id="cube" role="button" tabindex="0" aria-label="Roll Die">
+              <div class="face face-1"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-2"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-3"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-4"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-5"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-6"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+            </div>
+            <div class="die-shadow"></div>
+            <div class="roll-pop" id="rollPop"></div>
+          </div>
+
+          <button class="btn btn-primary roll-btn" id="rollBtn" type="button">Roll Die</button>
+        </div>
+
+        <div class="panel-box">
+          <h3 style="margin:0 0 10px; font-size:1rem;">Standings</h3>
+          <div class="scoreboard" id="scoreboard"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Question Modal -->
+  <div class="modal-backdrop" id="questionModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-tag" id="questionMeta">Rolled 4 — Solve to Move!</span>
+      <div class="question-text" id="questionPrompt">What is 8 × 7?</div>
+      <div class="choices" id="choicesBox"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div class="winner-kid" id="winnerKid"></div>
+      <span class="modal-tag" style="background:#fef3c7; color:#92400e;">Victory!</span>
+      <h2 id="winnerTitle" style="margin:8px 0; font-size:1.6rem;">Player 1 Wins!</h2>
+      <p id="winnerSub" style="color:var(--muted); margin:0 0 18px;">Reached Square 100!</p>
+      <button class="btn btn-primary" id="playAgainBtn" type="button" style="padding:12px 22px; font-size:1rem;">
+        Play Again
+      </button>
+    </div>
+  </div>
+
+  <div id="fxFixed"></div>
+
+  <script src="data/embedded-data.js"></script>
+  <script>
+    (function () {
+      const PLAYER_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea"];
+
+      const LADDERS = {
+        4: 25,
+        13: 46,
+        22: 58,
+        33: 68,
+        42: 79,
+        54: 88,
+        62: 96
+      };
+
+      const CHUTES = {
+        27: 7,
+        39: 18,
+        49: 11,
+        65: 35,
+        76: 44,
+        89: 53,
+        98: 64
+      };
+
+      const DEFAULT_QUESTIONS = [
+        { q: "What is the area of a rectangle with length 9 cm and width 6 cm?", choices: ["30 cm²", "45 cm²", "54 cm²", "63 cm²"], answer: 2, tip: "Area = length × width = 9 × 6 = 54 cm²." },
+        { q: "What is the perimeter of a square with side length 8 m?", choices: ["16 m", "24 m", "32 m", "64 m"], answer: 2, tip: "Perimeter of a square = 4 × 8 = 32 m." },
+        { q: "A rectangle has an area of 48 sq in and a width of 6 in. What is its length?", choices: ["6 in", "7 in", "8 in", "9 in"], answer: 2, tip: "48 ÷ 6 = 8 in." },
+        { q: "Solve: 3x + 5 = 20", choices: ["x = 3", "x = 5", "x = 15", "x = 25"], answer: 1, tip: "Subtract 5 to get 3x = 15, then divide by 3: x = 5." },
+        { q: "What is 3/4 written as a decimal?", choices: ["0.25", "0.34", "0.50", "0.75"], answer: 3, tip: "3 ÷ 4 = 0.75." },
+        { q: "Which number is a prime number?", choices: ["21", "27", "29", "33"], answer: 2, tip: "29 has only two factors: 1 and 29." },
+        { q: "What is the value of 7 × 8 − 6?", choices: ["42", "50", "56", "14"], answer: 1, tip: "Multiply first: 7 × 8 = 56, then 56 − 6 = 50." },
+        { q: "A triangle has angles 50° and 60°. What is the third angle?", choices: ["60°", "70°", "80°", "90°"], answer: 1, tip: "Angles in a triangle sum to 180°: 180 − 110 = 70°." },
+        { q: "What is 25% of 80?", choices: ["15", "20", "25", "40"], answer: 1, tip: "25% is one-fourth: 80 ÷ 4 = 20." },
+        { q: "Round 4,682 to the nearest hundred.", choices: ["4,600", "4,680", "4,700", "5,000"], answer: 2, tip: "The tens digit is 8 (≥ 5), so round up to 4,700." },
+        { q: "What is the perimeter of a rectangle that is 11 ft long and 4 ft wide?", choices: ["15 ft", "22 ft", "30 ft", "44 ft"], answer: 2, tip: "Perimeter = 2 × (11 + 4) = 30 ft." },
+        { q: "Simplify: 2/3 + 1/6", choices: ["3/9", "3/6", "5/6", "1/2"], answer: 2, tip: "2/3 = 4/6, and 4/6 + 1/6 = 5/6." },
+        { q: "What is the value of 8 × 3 + 16?", choices: ["56", "39", "40", "72"], answer: 2, tip: "Multiply first: 8 × 3 = 24, then 24 + 16 = 40." },
+        { q: "What is the area of a triangle with base 16 cm and height 3 cm?", choices: ["48 cm²", "40 cm²", "24 cm²", "19 cm²"], answer: 2, tip: "Area = ½ × 16 × 3 = 24 cm²." },
+        { q: "What is 1/3 × 3/5?", choices: ["4/8", "2/5", "1/5", "5/9"], answer: 2, tip: "Multiply tops and bottoms: 3/15 = 1/5." },
+        { q: "A pen costs $5. How much do 8 pens cost?", choices: ["$40", "$13", "$45", "$35"], answer: 0, tip: "8 × 5 = 40." },
+        { q: "What is 3/5 written as a decimal?", choices: ["0.3", "0.6", "0.7", "0.4"], answer: 1, tip: "3 ÷ 5 = 0.6." },
+        { q: "What is the least common multiple (LCM) of 4 and 6?", choices: ["8", "12", "24", "10"], answer: 1, tip: "The smallest number that both 4 and 6 divide into is 12." },
+        { q: "A parallelogram has base 14 cm and height 8 cm. What is its area?", choices: ["22 cm²", "112 cm²", "44 cm²", "56 cm²"], answer: 1, tip: "Area = base × height = 14 × 8 = 112 cm²." },
+        { q: "A bag has 2 red, 8 blue and 5 green marbles. What is the probability of picking a red marble?", choices: ["2/15", "8/15", "2/10", "2/8"], answer: 0, tip: "Red marbles ÷ total marbles = 2/15." },
+        { q: "What is the mean of 25, 4, 19, 8, 9?", choices: ["13", "65", "14", "12"], answer: 0, tip: "Sum = 65; 65 ÷ 5 = 13." },
+        { q: "A shirt costs $20. It is 20% off. What is the sale price?", choices: ["$16", "$24", "$4", "$11"], answer: 0, tip: "Discount = 20% of 20 = 4, so 20 − 4 = 16." },
+        { q: "What is the volume of a box 2 in by 6 in by 3 in?", choices: ["36 in³", "15 in³", "72 in³", "11 in³"], answer: 0, tip: "V = 2 × 6 × 3 = 36 in³." },
+        { q: "What is 19.7 − 5.3?", choices: ["14.4", "13.4", "14.5", "15.4"], answer: 0, tip: "19.7 − 5.3 = 14.4." },
+        { q: "Expand: 5(x + 9)", choices: ["5x + 9", "5x + 14", "x + 45", "5x + 45"], answer: 3, tip: "Distribute: 5 × x = 5x and 5 × 9 = 45." },
+        { q: "Simplify: 1/4 + 2/4", choices: ["3/4", "3/5", "2/4", "3/8"], answer: 0, tip: "Add numerators: 3/4." },
+        { q: "What is √16?", choices: ["3", "5", "8", "4"], answer: 3, tip: "4 × 4 = 16, so √16 = 4." },
+        { q: "Two angles are supplementary. One is 90°. What is the other?", choices: ["100°", "0°", "270°", "90°"], answer: 3, tip: "Supplementary angles add to 180°: 180 − 90 = 90°." },
+        { q: "Solve: x + 8 = 19", choices: ["x = 27", "x = 11", "x = 8", "x = 19"], answer: 1, tip: "Subtract 8 from both sides: x = 11." },
+        { q: "Two angles are complementary. One is 55°. What is the other?", choices: ["35°", "55°", "145°", "125°"], answer: 0, tip: "Complementary angles add to 90°: 90 − 55 = 35°." },
+        { q: "How many sides does a decagon have?", choices: ["9", "10", "11", "12"], answer: 1, tip: "A decagon has 10 sides." },
+        { q: "What is the value of 7 × 6 − 3?", choices: ["42", "24", "39", "38"], answer: 2, tip: "Multiply first: 7 × 6 = 42, then 42 − 3 = 39." },
+        { q: "How many cm are in 4 m?", choices: ["40 cm", "400 cm", "4 cm", "4000 cm"], answer: 1, tip: "1 m = 100 cm, so 4 × 100 = 400." },
+        { q: "A circle has a radius of 7 cm. What is its diameter?", choices: ["49 cm", "9 cm", "7 cm", "14 cm"], answer: 3, tip: "Diameter = 2 × radius = 14 cm." },
+        { q: "What is the area of a rectangle 6 in long and 7 in wide?", choices: ["26 in²", "48 in²", "42 in²", "13 in²"], answer: 2, tip: "Area = 6 × 7 = 42 in²." },
+        { q: "What is 1/2 + 1/4?", choices: ["2/6", "3/4", "2/4", "1/8"], answer: 1, tip: "Common denominator 4: 2/4 + 1/4 = 3/4." },
+        { q: "What is the perimeter of a rectangle 12 in long and 8 in wide?", choices: ["96 in", "40 in", "20 in", "44 in"], answer: 1, tip: "Perimeter = 2 × (12 + 8) = 40 in." },
+        { q: "What is 2.6 × 6?", choices: ["156", "16.6", "15.6", "1.56"], answer: 2, tip: "2.6 × 6 = 15.6." },
+        { q: "What is 75% of 120?", choices: ["165", "90", "180", "30"], answer: 1, tip: "75% of 120 = 75/100 × 120 = 90." },
+        { q: "What is 7/8 written as a decimal?", choices: ["0.125", "0.875", "0.975", "0.7"], answer: 1, tip: "7 ÷ 8 = 0.875." },
+        { q: "A shirt costs $120. It is 10% off. What is the sale price?", choices: ["$132", "$108", "$103", "$12"], answer: 1, tip: "Discount = 10% of 120 = 12, so 120 − 12 = 108." },
+        { q: "What is 3/4 × 2/5?", choices: ["4/10", "5/9", "15/8", "3/10"], answer: 3, tip: "Multiply tops and bottoms: 6/20 = 3/10." },
+        { q: "What is 17.3 − 14.9?", choices: ["1.4", "3.4", "2.5", "2.4"], answer: 3, tip: "17.3 − 14.9 = 2.4." },
+        { q: "A right triangle has legs 7 and 24. What is the hypotenuse?", choices: ["26", "31", "24", "25"], answer: 3, tip: "7² + 24² = 625, and √625 = 25." },
+        { q: "What is 25% of 240?", choices: ["120", "180", "85", "60"], answer: 3, tip: "25% of 240 = 25/100 × 240 = 60." },
+        { q: "Using π ≈ 3.14, what is the circumference of a circle with diameter 12 cm?", choices: ["37.68 cm", "75.36 cm", "113.04 cm", "18.84 cm"], answer: 0, tip: "C = π × d = 3.14 × 12 = 37.68 cm." },
+        { q: "How many g are in 7 kg?", choices: ["7 g", "7000 g", "70000 g", "700 g"], answer: 1, tip: "1 kg = 1000 g, so 7 × 1000 = 7000." },
+        { q: "What is 2.6 × 3?", choices: ["0.78", "8.8", "78", "7.8"], answer: 3, tip: "2.6 × 3 = 7.8." },
+        { q: "What is √225?", choices: ["112", "15", "16", "14"], answer: 1, tip: "15 × 15 = 225, so √225 = 15." },
+        { q: "Solve: 3x + 3 < 12", choices: ["x < 4", "x < 3", "x < 9", "x > 3"], answer: 1, tip: "3x < 9, so x < 3." },
+        { q: "What is the area of a triangle with base 16 in and height 13 in?", choices: ["120 in²", "208 in²", "29 in²", "104 in²"], answer: 3, tip: "Area = ½ × 16 × 13 = 104 in²." },
+        { q: "What is the value of 5 × 4 − 4?", choices: ["4", "15", "20", "16"], answer: 3, tip: "Multiply first: 5 × 4 = 20, then 20 − 4 = 16." },
+        { q: "Simplify: 6x + 5x − 9x", choices: ["2x²", "21x", "2x", "20x"], answer: 2, tip: "Combine like terms: 6 + 5 − 9 = 2." },
+        { q: "What is the area of a rectangle 8 cm long and 5 cm wide?", choices: ["26 cm²", "40 cm²", "13 cm²", "48 cm²"], answer: 1, tip: "Area = 8 × 5 = 40 cm²." },
+        { q: "What is the midpoint of (0, 2) and (2, 2)?", choices: ["(2, 2)", "(1, 0)", "(2, 4)", "(1, 2)"], answer: 3, tip: "Average the coordinates: ((0+2)/2, (2+2)/2)." },
+        { q: "Solve: 6x − 3 = 57", choices: ["x = 54", "x = 10", "x = 9", "x = 11"], answer: 1, tip: "Add 3: 6x = 60; divide by 6: x = 10." },
+        { q: "How many mL are in 12 L?", choices: ["120000 mL", "12000 mL", "1200 mL", "12 mL"], answer: 1, tip: "1 L = 1000 mL, so 12 × 1000 = 12000." },
+        { q: "What is the mean of 20, 14, 3, 15?", choices: ["14", "13", "12", "52"], answer: 1, tip: "Sum = 52; 52 ÷ 4 = 13." },
+        { q: "A parallelogram has base 11 cm and height 10 cm. What is its area?", choices: ["42 cm²", "55 cm²", "110 cm²", "21 cm²"], answer: 2, tip: "Area = base × height = 11 × 10 = 110 cm²." },
+        { q: "Round 99,414 to the nearest hundred.", choices: ["99,600", "99,500", "99,400", "99,300"], answer: 2, tip: "Look at the digit to the right of the hundreds place and round 99,414 to 99,400." },
+        { q: "Using π ≈ 3.14, what is the area of a circle with radius 6 cm?", choices: ["18.84 cm²", "37.68 cm²", "113.04 cm²", "226.08 cm²"], answer: 2, tip: "A = π × r² = 3.14 × 6² = 113.04 cm²." },
+        { q: "What is the area of a rectangle 8 m long and 7 m wide?", choices: ["56 m²", "30 m²", "64 m²", "15 m²"], answer: 0, tip: "Area = 8 × 7 = 56 m²." },
+        { q: "Solve: 8x + 5 = 53", choices: ["x = 6", "x = 48", "x = 7", "x = 5"], answer: 0, tip: "Subtract 5: 8x = 48; divide by 8: x = 6." },
+        { q: "What is the perimeter of a rectangle 11 m long and 10 m wide?", choices: ["21 m", "42 m", "110 m", "46 m"], answer: 1, tip: "Perimeter = 2 × (11 + 10) = 42 m." },
+        { q: "What is 75% of 500?", choices: ["750", "450", "125", "375"], answer: 3, tip: "75% of 500 = 75/100 × 500 = 375." },
+        { q: "What is the volume of a box 9 m by 7 m by 7 m?", choices: ["350 m³", "70 m³", "23 m³", "441 m³"], answer: 3, tip: "V = 9 × 7 × 7 = 441 m³." },
+        { q: "What is 3 − (−2)?", choices: ["−5", "1", "5", "−1"], answer: 2, tip: "Subtracting a negative means adding: 3 + 2 = 5." },
+        { q: "What is the slope of the line through (3, 3) and (5, 15)?", choices: ["6", "5", "7", "1/6"], answer: 0, tip: "Slope = rise ÷ run = 12 ÷ 2 = 6." },
+        { q: "Expand: 8(x + 6)", choices: ["8x + 6", "x + 48", "8x + 48", "8x + 14"], answer: 2, tip: "Distribute: 8 × x = 8x and 8 × 6 = 48." },
+        { q: "A triangle has angles 65° and 20°. What is the third angle?", choices: ["275°", "85°", "25°", "95°"], answer: 3, tip: "180 − 65 − 20 = 95°." },
+        { q: "Evaluate: (7 + 8) × 5", choices: ["47", "75", "68", "80"], answer: 1, tip: "Brackets first: 7 + 8 = 15, then × 5 = 75." },
+        { q: "A triangle has angles 40° and 40°. What is the third angle?", choices: ["280°", "80°", "50°", "100°"], answer: 3, tip: "180 − 40 − 40 = 100°." },
+        { q: "What is the area of a triangle with base 12 in and height 5 in?", choices: ["60 in²", "17 in²", "42 in²", "30 in²"], answer: 3, tip: "Area = ½ × 12 × 5 = 30 in²." },
+        { q: "A parallelogram has base 11 cm and height 4 cm. What is its area?", choices: ["30 cm²", "22 cm²", "44 cm²", "15 cm²"], answer: 2, tip: "Area = base × height = 11 × 4 = 44 cm²." },
+        { q: "A shirt costs $80. It is 20% off. What is the sale price?", choices: ["$64", "$96", "$59", "$16"], answer: 0, tip: "Discount = 20% of 80 = 16, so 80 − 16 = 64." },
+        { q: "Simplify: 9x + 4x − 3x", choices: ["10x²", "33x", "16x", "10x"], answer: 3, tip: "Combine like terms: 9 + 4 − 3 = 10." },
+        { q: "Which number is NOT a prime number?", choices: ["19", "41", "95", "11"], answer: 2, tip: "95 = 5 × 19, so it has more than two factors." },
+        { q: "Using π ≈ 3.14, what is the area of a circle with radius 8 cm?", choices: ["200.96 cm²", "50.24 cm²", "401.92 cm²", "25.12 cm²"], answer: 0, tip: "A = π × r² = 3.14 × 8² = 200.96 cm²." },
+        { q: "A trapezoid has parallel sides 10 cm and 4 cm and height 2 cm. What is its area?", choices: ["16 cm²", "28 cm²", "14 cm²", "40 cm²"], answer: 2, tip: "Area = ½ × (10 + 4) × 2 = 14 cm²." },
+        { q: "Using π ≈ 3.14, what is the circumference of a circle with diameter 8 cm?", choices: ["25.12 cm", "27.12 cm", "50.24 cm", "12.56 cm"], answer: 0, tip: "C = π × d = 3.14 × 8 = 25.12 cm." },
+        { q: "What is the area of a rectangle 7 m long and 5 m wide?", choices: ["12 m²", "35 m²", "42 m²", "24 m²"], answer: 1, tip: "Area = 7 × 5 = 35 m²." },
+        { q: "Solve: 9x + 19 = 100", choices: ["x = 81", "x = 8", "x = 10", "x = 9"], answer: 3, tip: "Subtract 19: 9x = 81; divide by 9: x = 9." },
+        { q: "What is the area of a triangle with base 12 cm and height 9 cm?", choices: ["21 cm²", "108 cm²", "66 cm²", "54 cm²"], answer: 3, tip: "Area = ½ × 12 × 9 = 54 cm²." },
+        { q: "Simplify: 1/8 + 3/8", choices: ["3/8", "4/9", "1/2", "4/16"], answer: 2, tip: "Add numerators: 4/8, which simplifies to 1/2." },
+        { q: "A bag has 3 red, 9 blue and 3 green marbles. What is the probability of picking a red marble?", choices: ["3/12", "1/5", "9/15", "3/9"], answer: 1, tip: "Red marbles ÷ total marbles = 3/15 = 1/5." },
+        { q: "A rectangle has an area of 50 sq cm and a width of 5 cm. What is its length?", choices: ["10 cm", "45 cm", "11 cm", "9 cm"], answer: 0, tip: "50 ÷ 5 = 10 cm." },
+        { q: "What is −7 + (−5)?", choices: ["2", "12", "−12", "−2"], answer: 2, tip: "Adding two negatives: −7 − 5 = −12." },
+        { q: "The ratio of boys to girls is 3:4. If there are 12 boys, how many girls are there?", choices: ["4", "12", "16", "20"], answer: 2, tip: "12 ÷ 3 = 4 groups, so girls = 4 × 4 = 16." },
+        { q: "What is the median of 4, 10, 13, 8, 29?", choices: ["12", "13", "10", "8"], answer: 2, tip: "In order: 4, 8, 10, 13, 29. The middle value is 10." },
+        { q: "What is 1/2 × 2/3?", choices: ["3/5", "1/3", "3/4", "2/3"], answer: 1, tip: "Multiply tops and bottoms: 2/6 = 1/3." },
+        { q: "What is 75% of 360?", choices: ["270", "540", "90", "345"], answer: 0, tip: "75% of 360 = 75/100 × 360 = 270." },
+        { q: "A rectangle has an area of 54 sq cm and a width of 6 cm. What is its length?", choices: ["48 cm", "9 cm", "8 cm", "10 cm"], answer: 1, tip: "54 ÷ 6 = 9 cm." },
+        { q: "Using π ≈ 3.14, what is the area of a circle with radius 7 cm?", choices: ["43.96 cm²", "153.86 cm²", "307.72 cm²", "21.98 cm²"], answer: 1, tip: "A = π × r² = 3.14 × 7² = 153.86 cm²." },
+        { q: "What is the midpoint of (8, 6) and (2, 2)?", choices: ["(5, 4)", "(−3, −2)", "(6, 4)", "(10, 8)"], answer: 0, tip: "Average the coordinates: ((8+2)/2, (6+2)/2)." },
+        { q: "A map uses 1 cm for every 4 km. Two towns are 3 cm apart on the map. How far apart are they?", choices: ["16 km", "12 km", "7 km", "11 km"], answer: 1, tip: "3 × 4 = 12 km." },
+        { q: "What is the greatest common factor (GCF) of 27 and 18?", choices: ["6", "9", "10", "18"], answer: 1, tip: "The largest number that divides both 27 and 18 is 9." },
+        { q: "The ratio of boys to girls is 1:4. If there are 6 boys, how many girls are there?", choices: ["10", "30", "4", "24"], answer: 3, tip: "6 ÷ 1 = 6 groups, so girls = 4 × 6 = 24." },
+        { q: "What is the area of a triangle with base 10 in and height 6 in?", choices: ["16 in²", "30 in²", "60 in²", "40 in²"], answer: 1, tip: "Area = ½ × 10 × 6 = 30 in²." },
+        { q: "Evaluate 5n + 6 when n = 4.", choices: ["50", "31", "26", "15"], answer: 2, tip: "5 × 4 + 6 = 20 + 6 = 26." },
+        { q: "Evaluate: (3 + 7) × 5", choices: ["50", "38", "47", "55"], answer: 0, tip: "Brackets first: 3 + 7 = 10, then × 5 = 50." }
+      ];
+
+      const FACE_ROTATIONS = {
+        1: { x: 0,   y: 0 },
+        2: { x: 0,   y: -90 },
+        3: { x: -90, y: 0 },
+        4: { x: 90,  y: 0 },
+        5: { x: 0,   y: 90 },
+        6: { x: 0,   y: 180 }
+      };
+
+      let playerCount = 2;
+      let players = [];
+      let currentTurn = 0;
+      let turnNumber = 1;
+      let requireAnswer = true;
+      let isBusy = false;
+      let muted = false;
+      let spins = { x: 0, y: 0 };
+      let questions = (function () {
+        try {
+          const D = window.MATH_PLATFORM_DATA;
+          const id = new URLSearchParams(location.search).get("chapter");
+          const ch = D.grades[0].courses[0].chapters.find((c) => c.id === id);
+          if (ch) {
+            document.title = "Chutes & Ladders — Chapter " + ch.number + ": " + ch.title;
+            return ch.practice.concat(ch.quiz).map((x) => ({ q: x.q, choices: x.choices, answer: x.answer, tip: x.sol }));
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      })();
+      let questionPool = [];
+      let audioCtx = null;
+
+      const SKINS = ["#ffdbb4", "#f1c27d", "#e0ac69", "#c68642", "#8d5524"];
+      const HAIRS = ["#2b1b12", "#7a4a21", "#1c1c1c", "#b5651d"];
+      const CHEERS = ["Yes!", "I got it!", "Math star!", "Easy peasy!", "Woohoo!"];
+      const OOPS = ["Oops!", "Aww!", "Next time!", "So close!"];
+      const ROLL_LINES = ["Fingers crossed!", "Shake shake shake!", "Come on, lucky number!", "Here it comes!"];
+      let setupData = [0, 1, 2, 3].map((i) => ({ name: `Player ${i + 1}`, gender: null, skin: 1 }));
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      function esc(t) {
+        return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // DOM elements
+      const setupPanel = document.getElementById("setupPanel");
+      const gameArena = document.getElementById("gameArena");
+      const countPills = document.getElementById("countPills");
+      const playerInputs = document.getElementById("playerInputs");
+      const requireAnswerCheck = document.getElementById("requireAnswerCheck");
+      const startGameBtn = document.getElementById("startGameBtn");
+      const newGameBtn = document.getElementById("newGameBtn");
+      const soundBtn = document.getElementById("soundBtn");
+
+      const boardGrid = document.getElementById("boardGrid");
+      const overlaySvg = document.getElementById("overlaySvg");
+      const tokensLayer = document.getElementById("tokensLayer");
+      const scoreboard = document.getElementById("scoreboard");
+      const turnName = document.getElementById("turnName");
+      const rollCountLabel = document.getElementById("rollCountLabel");
+      const statusBanner = document.getElementById("statusBanner");
+
+      const fxLayer = document.getElementById("fxLayer");
+      const fxFixed = document.getElementById("fxFixed");
+      const rollPop = document.getElementById("rollPop");
+      const turnKid = document.getElementById("turnKid");
+      const winnerKid = document.getElementById("winnerKid");
+      const setupError = document.getElementById("setupError");
+      const dieStage = document.getElementById("dieStage");
+      const cube = document.getElementById("cube");
+      const rollBtn = document.getElementById("rollBtn");
+
+      const questionModal = document.getElementById("questionModal");
+      const questionMeta = document.getElementById("questionMeta");
+      const questionPrompt = document.getElementById("questionPrompt");
+      const choicesBox = document.getElementById("choicesBox");
+      const feedbackBox = document.getElementById("feedbackBox");
+
+
+      const winnerModal = document.getElementById("winnerModal");
+      const winnerTitle = document.getElementById("winnerTitle");
+      const winnerSub = document.getElementById("winnerSub");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      // Sound Effects (Web Audio API)
+      function getAudio() {
+        if (muted) return null;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.08, type = "sine", delay = 0, vol = 0.08) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + delay;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.01);
+      }
+
+      function playSweep(f1, f2, dur = 0.4, type = "sine", vol = 0.08, delay = 0) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + delay;
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t);
+        osc.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      function playBoing(i) { playSweep(260 + i * 35, 560 + i * 60, 0.16, "sine", 0.1); }
+      function playCheer() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.16, "square", i * 0.06, 0.04)); }
+      function playOops() { playSweep(330, 130, 0.5, "sawtooth", 0.07); }
+      function playWhistleDown() { playSweep(1300, 170, 0.95, "sine", 0.09); }
+      function playClimbUp() { playSweep(220, 1100, 1.0, "triangle", 0.08); }
+
+      function playLadderSound() {
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.14, "triangle", i * 0.07, 0.1));
+      }
+
+      function playChuteSound() {
+        [523.25, 440, 349.23, 261.63].forEach((f, i) => playTone(f, 0.15, "sawtooth", i * 0.07, 0.07));
+      }
+
+      function playWinSound() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.22, "triangle", i * 0.09, 0.11));
+      }
+
+      // ===== Kid characters =====
+      function kidSVG(o) {
+        const unknown = !o.gender;
+        const girl = o.gender === "girl";
+        const skin = unknown ? "#cbd5e1" : o.skin;
+        const col = unknown ? "#94a3b8" : o.color;
+        const hair = o.hair || "#2b1b12";
+        const shoe = "#1f2937";
+        const legL = `<g class="k-leg k-leg-l"><rect x="22.8" y="57" width="6.4" height="19" rx="3.2" fill="${skin}"/><ellipse cx="25.6" cy="77" rx="5.8" ry="3.4" fill="${shoe}"/></g>`;
+        const legR = `<g class="k-leg k-leg-r"><rect x="30.8" y="57" width="6.4" height="19" rx="3.2" fill="${skin}"/><ellipse cx="34.4" cy="77" rx="5.8" ry="3.4" fill="${shoe}"/></g>`;
+        const armL = `<g class="k-arm k-arm-l"><rect x="12.6" y="40" width="6" height="16" rx="3" fill="${skin}"/><rect x="11.6" y="38.5" width="8" height="8" rx="3.6" fill="${col}"/></g>`;
+        const armR = `<g class="k-arm k-arm-r"><rect x="41.4" y="40" width="6" height="16" rx="3" fill="${skin}"/><rect x="40.4" y="38.5" width="8" height="8" rx="3.6" fill="${col}"/></g>`;
+        const torso = girl
+          ? `<path d="M20 40 Q30 36 40 40 L47 65 Q30 70 13 65 Z" fill="${col}"/><path d="M15 60 Q30 65 45 60 L47 65 Q30 70 13 65 Z" fill="rgba(255,255,255,.35)"/>`
+          : `<rect x="19" y="38" width="22" height="21" rx="7" fill="${col}"/><rect x="19" y="46" width="22" height="3.2" fill="rgba(255,255,255,.38)"/><rect x="21" y="55" width="18" height="11" rx="3.5" fill="#334155"/>`;
+        const pig = girl ? `<circle cx="11.5" cy="26" r="5.6" fill="${hair}"/><circle cx="48.5" cy="26" r="5.6" fill="${hair}"/>` : "";
+        const head = `<circle cx="30" cy="23" r="14.5" fill="${skin}"/><circle cx="15.8" cy="24.5" r="2.7" fill="${skin}"/><circle cx="44.2" cy="24.5" r="2.7" fill="${skin}"/>`;
+        const hairTop = unknown ? "" :
+          `<path d="M15.2 22.5 C13.5 7.5 24 4.5 30 5 C36.5 4.5 46.5 7.5 44.8 22.5 C41.5 15.5 36 14 30 14.6 C24 14 18.5 15.5 15.2 22.5 Z" fill="${hair}"/>` +
+          (girl
+            ? `<circle cx="16.5" cy="15" r="3.2" fill="#f43f5e"/><circle cx="43.5" cy="15" r="3.2" fill="#f43f5e"/>`
+            : `<path d="M27 6 Q31 -0.5 37 5" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+        const face = unknown
+          ? `<text x="30" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#475569" font-family="system-ui,sans-serif">?</text>`
+          : `<circle cx="24.6" cy="24.5" r="2.3" fill="#1e293b"/><circle cx="35.4" cy="24.5" r="2.3" fill="#1e293b"/><circle cx="25.3" cy="23.6" r=".85" fill="#fff"/><circle cx="36.1" cy="23.6" r=".85" fill="#fff"/><path d="M25.4 30 Q30 35.2 34.6 30" stroke="#7f1d1d" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="20.6" cy="29.6" rx="2.6" ry="1.6" fill="#fb7185" opacity=".4"/><ellipse cx="39.4" cy="29.6" rx="2.6" ry="1.6" fill="#fb7185" opacity=".4"/>`;
+        return `<svg class="kid-svg" viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="30" cy="80.5" rx="16" ry="3.2" fill="rgba(15,23,42,.22)"/><g class="k-bob">${legL}${legR}${torso}${armL}${armR}${pig}${head}${hairTop}${face}</g></svg>`;
+      }
+
+      function say(idx, text, ms = 1400) {
+        const el = document.getElementById(`token-${idx}`);
+        if (!el) return;
+        const b = el.querySelector(".bubble");
+        b.textContent = text;
+        b.classList.add("show");
+        clearTimeout(b._t);
+        b._t = setTimeout(() => b.classList.remove("show"), ms);
+      }
+
+      function react(idx, cls, ms = 1500) {
+        const el = document.getElementById(`token-${idx}`);
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), ms);
+      }
+
+      function hop(el) {
+        el.classList.remove("hop");
+        void el.offsetWidth;
+        el.classList.add("hop");
+      }
+
+      function showStepNumber(el, n, color) {
+        const span = document.createElement("span");
+        span.className = "step-num";
+        span.style.setProperty("--c", color);
+        span.textContent = n;
+        el.appendChild(span);
+        setTimeout(() => span.remove(), 850);
+      }
+
+      function burst(x, y, n = 16) {
+        const colors = ["#f59e0b", "#ef4444", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+        for (let i = 0; i < n; i++) {
+          const p = document.createElement("i");
+          p.className = "spark";
+          p.style.left = x + "%";
+          p.style.top = y + "%";
+          p.style.background = colors[i % colors.length];
+          if (i % 3 === 0) p.style.borderRadius = "50%";
+          fxLayer.appendChild(p);
+          const a = Math.random() * Math.PI * 2;
+          const d = 30 + Math.random() * 55;
+          const anim = p.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+              { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 20}px)) rotate(${Math.random() * 540}deg) scale(0.4)`, opacity: 0 }
+            ],
+            { duration: 750 + Math.random() * 350, easing: "cubic-bezier(.2,.8,.3,1)" }
+          );
+          anim.onfinish = () => p.remove();
+        }
+      }
+
+      function confettiRain(count = 140) {
+        const colors = ["#f59e0b", "#ef4444", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#fde047"];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("i");
+          p.className = "confetti";
+          const w = 6 + Math.random() * 8;
+          p.style.left = Math.random() * 100 + "vw";
+          p.style.width = w + "px";
+          p.style.height = w * 1.6 + "px";
+          p.style.background = colors[i % colors.length];
+          fxFixed.appendChild(p);
+          const drift = (Math.random() - 0.5) * 180;
+          const anim = p.animate(
+            [
+              { transform: "translate(0,-30px) rotate(0deg)" },
+              { transform: `translate(${drift}px,105vh) rotate(${Math.random() * 1080}deg)` }
+            ],
+            { duration: 2400 + Math.random() * 2200, delay: Math.random() * 1000, easing: "cubic-bezier(.3,.1,.6,1)", fill: "backwards" }
+          );
+          anim.onfinish = () => p.remove();
+        }
+      }
+
+      // Setup UI
+      function renderPlayerInputs() {
+        playerInputs.innerHTML = "";
+        for (let i = 0; i < playerCount; i++) {
+          const row = document.createElement("div");
+          row.className = "player-card";
+          row.dataset.idx = i;
+          row.innerHTML = `
+            <div class="pc-avatar"></div>
+            <div class="pc-main">
+              <div class="player-input-row">
+                <span class="color-dot" style="background:${PLAYER_COLORS[i]}"></span>
+                <input type="text" maxlength="18" placeholder="Player ${i + 1} name" />
+              </div>
+              <div class="pc-choices">
+                <span class="pc-label">I am a:</span>
+                <div class="gender-toggle" role="group" aria-label="Boy or girl">
+                  <button type="button" class="gbtn boy" data-g="boy">Boy</button>
+                  <button type="button" class="gbtn girl" data-g="girl">Girl</button>
+                </div>
+                <div class="skin-picks" role="group" aria-label="Skin tone">
+                  ${SKINS.map((c, k) => `<button type="button" class="skin" data-s="${k}" style="background:${c}" aria-label="Skin tone ${k + 1}"></button>`).join("")}
+                </div>
+              </div>
+            </div>`;
+          row.querySelector("input").value = setupData[i].name;
+          playerInputs.appendChild(row);
+          refreshSetupRow(i);
+        }
+      }
+
+      function refreshSetupRow(i) {
+        const row = playerInputs.children[i];
+        if (!row) return;
+        const d = setupData[i];
+        row.querySelectorAll(".gbtn").forEach((b) => b.classList.toggle("active", b.dataset.g === d.gender));
+        row.querySelectorAll(".skin").forEach((b) => b.classList.toggle("active", Number(b.dataset.s) === d.skin));
+        row.querySelector(".pc-avatar").innerHTML = kidSVG({ gender: d.gender, color: PLAYER_COLORS[i], skin: SKINS[d.skin], hair: HAIRS[i] });
+        row.classList.remove("need");
+      }
+
+      playerInputs.addEventListener("input", (e) => {
+        const card = e.target.closest(".player-card");
+        if (card && e.target.tagName === "INPUT") setupData[Number(card.dataset.idx)].name = e.target.value;
+      });
+
+      playerInputs.addEventListener("click", (e) => {
+        const card = e.target.closest(".player-card");
+        if (!card) return;
+        const i = Number(card.dataset.idx);
+        const g = e.target.closest(".gbtn");
+        const sk = e.target.closest(".skin");
+        if (g) setupData[i].gender = g.dataset.g;
+        else if (sk) setupData[i].skin = Number(sk.dataset.s);
+        else return;
+        refreshSetupRow(i);
+        setupError.classList.remove("show");
+      });
+
+      countPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        playerCount = Number(btn.dataset.count);
+        countPills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === btn));
+        renderPlayerInputs();
+      });
+
+      // Board Coordinates (1 at bottom-left, boustrophedon/serpentine up to 100 at top-left)
+      function getSquareCenter(sq) {
+        const idx = sq - 1;
+        const rowFromBottom = Math.floor(idx / 10);
+        const colInRow = idx % 10;
+        const col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+        const rowFromTop = 9 - rowFromBottom;
+        return {
+          x: (col + 0.5) * 100,
+          y: (rowFromTop + 0.5) * 100
+        };
+      }
+
+      function buildBoard() {
+        boardGrid.innerHTML = "";
+        for (let rowFromTop = 0; rowFromTop < 10; rowFromTop++) {
+          const rowFromBottom = 9 - rowFromTop;
+          for (let col = 0; col < 10; col++) {
+            const actualCol = rowFromBottom % 2 === 0 ? col : 9 - col;
+            const sq = rowFromBottom * 10 + actualCol + 1;
+            const cell = document.createElement("div");
+            cell.className = `cell c${(rowFromTop + col) % 4}`;
+            if (sq === 1) cell.classList.add("start-cell");
+            if (sq === 100) cell.classList.add("goal-cell");
+
+            let tagHtml = "";
+            if (sq === 100) tagHtml = `<span class="cell-tag goal">FINISH</span><span class="cell-trophy">&#127942;</span>`;
+            else if (sq === 1) tagHtml = `<span class="cell-tag start">START</span>`;
+            else if (LADDERS[sq]) tagHtml = `<span class="cell-tag ladder">↑ ${LADDERS[sq]}</span>`;
+            else if (CHUTES[sq]) tagHtml = `<span class="cell-tag chute">↓ ${CHUTES[sq]}</span>`;
+
+            cell.innerHTML = `<span class="cell-num">${sq}</span>${tagHtml}`;
+            boardGrid.appendChild(cell);
+          }
+        }
+        drawChutesAndLadders();
+      }
+
+      function drawChutesAndLadders() {
+        let svgParts = "";
+
+        // Draw Ladders
+        Object.entries(LADDERS).forEach(([fromStr, to]) => {
+          const a = getSquareCenter(Number(fromStr));
+          const b = getSquareCenter(to);
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy);
+          const nx = (-dy / len) * 14;
+          const ny = (dx / len) * 14;
+
+          svgParts += `
+            <line x1="${a.x + nx}" y1="${a.y + ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+            <line x1="${a.x - nx}" y1="${a.y - ny}" x2="${b.x - nx}" y2="${b.y - ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+          `;
+          const steps = Math.max(3, Math.floor(len / 55));
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            const rx = a.x + dx * t;
+            const ry = a.y + dy * t;
+            svgParts += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" opacity="0.9" />`;
+          }
+        });
+
+        // Draw Chutes
+        Object.entries(CHUTES).forEach(([fromStr, to]) => {
+          const a = getSquareCenter(Number(fromStr));
+          const b = getSquareCenter(to);
+          const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.16;
+          const my = (a.y + b.y) / 2 + (b.x - a.x) * 0.16;
+          svgParts += `
+            <path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round" opacity="0.72" />
+            <path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="#fca5a5" stroke-width="4" stroke-dasharray="12 10" stroke-linecap="round" opacity="0.95" />
+          `;
+        });
+
+        overlaySvg.innerHTML = svgParts;
+      }
+
+      function renderTokens() {
+        tokensLayer.innerHTML = "";
+        tokensLayer.classList.toggle("crowd", players.length >= 4);
+        players.forEach((p, idx) => {
+          const el = document.createElement("div");
+          el.className = "token";
+          el.id = `token-${idx}`;
+          el.innerHTML = `<div class="token-tag" style="background:${p.color}">${esc(p.name)}</div><div class="bubble"></div><div class="kid-wrap">${kidSVG(p)}</div>`;
+          tokensLayer.appendChild(el);
+        });
+        positionTokens();
+      }
+
+      function tokenXY(idx) {
+        const layouts = {
+          2: [[-2.8, 4.3], [2.8, 4.3]],
+          3: [[-3.2, 3.3], [3.2, 3.3], [0, 4.9]],
+          4: [[-3.8, 3.0], [3.8, 3.0], [-2.0, 5.0], [2.0, 5.0]]
+        };
+        const layout = layouts[players.length] || layouts[4];
+        const c = getSquareCenter(players[idx].pos);
+        const [ox, oy] = layout[idx];
+        return { x: c.x / 10 + ox, y: c.y / 10 + oy };
+      }
+
+      function positionTokens() {
+        players.forEach((p, idx) => {
+          const el = document.getElementById(`token-${idx}`);
+          if (!el) return;
+          const pt = tokenXY(idx);
+          el.style.left = `${pt.x}%`;
+          el.style.top = `${pt.y}%`;
+          el.style.zIndex = 10 + Math.round(pt.y * 2) + (idx === currentTurn ? 60 : 0);
+        });
+      }
+
+      function updateSidebar() {
+        const active = players[currentTurn];
+        turnKid.innerHTML = kidSVG(active);
+        turnName.textContent = `${active.name}'s Turn`;
+        rollCountLabel.textContent = `Round ${turnNumber}`;
+
+        scoreboard.innerHTML = "";
+        players.forEach((p, idx) => {
+          const row = document.createElement("div");
+          row.className = "score-row" + (idx === currentTurn ? " active" : "");
+          row.innerHTML = `
+            <span class="score-left">
+              <span class="mini-kid">${kidSVG(p)}</span>
+              <span>${esc(p.name)}</span>
+            </span>
+            <span>Square <strong>${p.pos}</strong></span>
+          `;
+          scoreboard.appendChild(row);
+          const tok = document.getElementById(`token-${idx}`);
+          if (tok) tok.classList.toggle("active", idx === currentTurn);
+        });
+        positionTokens();
+      }
+
+      function setStatus(text, tone = "") {
+        statusBanner.className = "status-banner" + (tone ? ` ${tone}` : "");
+        statusBanner.textContent = text;
+      }
+
+      function nextQuestion() {
+        if (questionPool.length === 0) {
+          questionPool = [...questions].sort(() => Math.random() - 0.5);
+        }
+        return questionPool.pop();
+      }
+
+      function askQuestion(rollValue, callback) {
+        const item = nextQuestion();
+        questionMeta.textContent = `${players[currentTurn].name} rolled a ${rollValue} — Answer to move ${rollValue} ${rollValue === 1 ? "space" : "spaces"}!`;
+        questionPrompt.textContent = item.q;
+        choicesBox.innerHTML = "";
+        feedbackBox.className = "feedback-box";
+        feedbackBox.textContent = "";
+
+        item.choices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${choiceText}`;
+          btn.addEventListener("click", () => {
+            choicesBox.querySelectorAll("button").forEach((b) => (b.disabled = true));
+            const isCorrect = idx === item.answer;
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            if (!isCorrect && choicesBox.children[item.answer]) {
+              choicesBox.children[item.answer].classList.add("correct");
+            }
+
+            feedbackBox.className = "feedback-box show " + (isCorrect ? "ok" : "bad");
+            feedbackBox.textContent = isCorrect
+              ? `Correct! Moving ${rollValue} ${rollValue === 1 ? "space" : "spaces"}...`
+              : `Not quite. ${item.tip} Turn stays at Square ${players[currentTurn].pos}.`;
+
+            if (isCorrect) {
+              playTone(587.33, 0.12, "sine", 0, 0.09);
+              playTone(880, 0.18, "sine", 0.08, 0.09);
+            } else {
+              playTone(220, 0.22, "sawtooth", 0, 0.07);
+            }
+
+            setTimeout(() => {
+              questionModal.classList.remove("open");
+              callback(isCorrect);
+            }, 1350);
+          });
+          choicesBox.appendChild(btn);
+        });
+
+        questionModal.classList.add("open");
+      }
+
+      async function movePlayerSteps(playerIdx, steps) {
+        const p = players[playerIdx];
+        const el = document.getElementById(`token-${playerIdx}`);
+        setStatus(`${p.name} walks ${steps} ${steps === 1 ? "step" : "steps"} - count along!`, "good");
+        el.classList.add("walking");
+        for (let s = 0; s < steps; s++) {
+          if (p.pos < 100) {
+            p.pos += 1;
+            hop(el);
+            positionTokens();
+            updateSidebar();
+            showStepNumber(el, s + 1, p.color);
+            playBoing(s);
+            await sleep(420);
+          }
+        }
+        el.classList.remove("walking");
+
+        // Check Ladder or Chute
+        if (LADDERS[p.pos]) {
+          const target = LADDERS[p.pos];
+          setStatus(`Ladder! ${p.name} climbs from ${p.pos} to ${target}!`, "good");
+          say(playerIdx, "A ladder! Whee!", 1800);
+          playLadderSound();
+          await sleep(500);
+          el.style.transitionDuration = "1.2s";
+          el.classList.add("walking", "climbing");
+          playClimbUp();
+          p.pos = target;
+          positionTokens();
+          await sleep(1250);
+          el.classList.remove("walking", "climbing");
+          el.style.transitionDuration = "";
+          updateSidebar();
+          const pt = tokenXY(playerIdx);
+          burst(pt.x, pt.y - 4, 22);
+          react(playerIdx, "cheer", 1500);
+          playCheer();
+          await sleep(700);
+        } else if (CHUTES[p.pos]) {
+          const target = CHUTES[p.pos];
+          setStatus(`Chute! ${p.name} slides from ${p.pos} down to ${target}!`, "warn");
+          say(playerIdx, "Uh-oh! Wheeeee!", 1800);
+          playChuteSound();
+          await sleep(500);
+          el.style.transitionDuration = "1s";
+          el.classList.add("sliding");
+          playWhistleDown();
+          p.pos = target;
+          positionTokens();
+          await sleep(1050);
+          el.classList.remove("sliding");
+          el.style.transitionDuration = "";
+          updateSidebar();
+          react(playerIdx, "sad", 900);
+          say(playerIdx, "Dizzy!", 1200);
+          await sleep(900);
+        }
+
+        // Check Win
+        if (p.pos >= 100) {
+          p.pos = 100;
+          positionTokens();
+          updateSidebar();
+          playWinSound();
+          react(playerIdx, "cheer", 2500);
+          const pt = tokenXY(playerIdx);
+          burst(pt.x, pt.y - 4, 30);
+          confettiRain();
+          winnerKid.innerHTML = kidSVG(p);
+          winnerTitle.textContent = `${p.name} Wins!`;
+          winnerSub.textContent = `Congratulations! ${p.name} reached Square 100!`;
+          await sleep(900);
+          winnerModal.classList.add("open");
+          isBusy = false;
+          rollBtn.disabled = false;
+          return;
+        }
+
+        advanceTurn();
+      }
+
+      function advanceTurn() {
+        currentTurn = (currentTurn + 1) % players.length;
+        if (currentTurn === 0) turnNumber += 1;
+        updateSidebar();
+        setStatus(`Ready for ${players[currentTurn].name} to roll!`);
+        say(currentTurn, "My turn!", 1300);
+        isBusy = false;
+        rollBtn.disabled = false;
+      }
+
+      function randomDie() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return (arr[0] % 6) + 1;
+        }
+        return Math.floor(Math.random() * 6) + 1;
+      }
+
+      function handleRoll() {
+        if (isBusy) return;
+        isBusy = true;
+        rollBtn.disabled = true;
+        dieStage.classList.add("rolling");
+        cube.classList.remove("landed");
+        rollPop.classList.remove("show");
+
+        const idx = currentTurn;
+        const active = players[idx];
+        setStatus(`${active.name} is rolling... ${pick(ROLL_LINES)}`);
+        say(idx, "Here I go!", 900);
+
+        const roll = randomDie();
+        spins.x += 3 + Math.floor(Math.random() * 2);
+        spins.y += 3 + Math.floor(Math.random() * 2);
+
+        let ticks = 0;
+        const ticker = setInterval(() => {
+          ticks++;
+          playTone(360 + ticks * 40, 0.045, "triangle", 0, 0.07);
+          if (ticks >= 5) clearInterval(ticker);
+        }, 105);
+
+        const rot = FACE_ROTATIONS[roll];
+        cube.style.transform = `rotateX(${rot.x + spins.x * 360}deg) rotateY(${rot.y + spins.y * 360}deg)`;
+
+        setTimeout(() => {
+          clearInterval(ticker);
+          dieStage.classList.remove("rolling");
+          cube.classList.add("landed");
+          playTone(roll === 6 ? 784 : 523.25, 0.16, "sine", 0, 0.09);
+          rollPop.textContent = roll;
+          void rollPop.offsetWidth;
+          rollPop.classList.add("show");
+
+          setStatus(roll === 6 ? `${active.name} rolled a 6 - lucky six!` : `${active.name} rolled a ${roll}!`);
+          say(idx, `${roll}!`, 1100);
+          if (roll === 6) {
+            const pt = tokenXY(idx);
+            burst(pt.x, pt.y - 4, 18);
+            playCheer();
+          }
+
+          if (requireAnswer) {
+            setTimeout(() => {
+              askQuestion(roll, (passed) => {
+                if (passed) {
+                  setStatus(`${active.name} answered right! Moving ${roll}...`, "good");
+                  react(idx, "cheer", 1400);
+                  say(idx, pick(CHEERS), 1400);
+                  playCheer();
+                  const pt = tokenXY(idx);
+                  burst(pt.x, pt.y - 4, 14);
+                  setTimeout(() => movePlayerSteps(idx, roll), 900);
+                } else {
+                  setStatus(`Incorrect answer - ${active.name} stays on Square ${active.pos}.`, "warn");
+                  react(idx, "sad", 900);
+                  say(idx, pick(OOPS), 1400);
+                  playOops();
+                  setTimeout(advanceTurn, 1300);
+                }
+              });
+            }, 700);
+          } else {
+            setTimeout(() => movePlayerSteps(idx, roll), 800);
+          }
+        }, 680);
+      }
+
+      // Start & Navigation
+      startGameBtn.addEventListener("click", () => {
+        const missing = [];
+        for (let i = 0; i < playerCount; i++) if (!setupData[i].gender) missing.push(i);
+        if (missing.length) {
+          missing.forEach((i) => {
+            const card = playerInputs.children[i];
+            card.classList.remove("need");
+            void card.offsetWidth;
+            card.classList.add("need");
+          });
+          const who = missing.map((i) => (setupData[i].name.trim() || `Player ${i + 1}`)).join(", ");
+          setupError.textContent = `Please choose Boy or Girl for: ${who}`;
+          setupError.classList.add("show");
+          return;
+        }
+        setupError.classList.remove("show");
+        players = setupData.slice(0, playerCount).map((d, idx) => ({
+          name: d.name.trim() || `Player ${idx + 1}`,
+          color: PLAYER_COLORS[idx],
+          pos: 1,
+          gender: d.gender,
+          skin: SKINS[d.skin],
+          hair: HAIRS[idx]
+        }));
+        requireAnswer = requireAnswerCheck.checked;
+        currentTurn = 0;
+        turnNumber = 1;
+        isBusy = false;
+        rollBtn.disabled = false;
+        questionPool = [];
+
+        setupPanel.classList.add("hidden");
+        gameArena.classList.remove("hidden");
+        buildBoard();
+        renderTokens();
+        updateSidebar();
+        setStatus(`Ready for ${players[0].name} to roll!`);
+        players.forEach((p, i) => setTimeout(() => say(i, "Hi!", 1300), 300 + i * 250));
+        playCheer();
+      });
+
+      newGameBtn.addEventListener("click", () => {
+        winnerModal.classList.remove("open");
+        gameArena.classList.add("hidden");
+        setupPanel.classList.remove("hidden");
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        winnerModal.classList.remove("open");
+        players.forEach((p) => (p.pos = 1));
+        currentTurn = 0;
+        turnNumber = 1;
+        isBusy = false;
+        rollBtn.disabled = false;
+        updateSidebar();
+        setStatus(`New match! Ready for ${players[0].name} to roll!`);
+        players.forEach((p, i) => setTimeout(() => say(i, "Again!", 1200), 200 + i * 250));
+      });
+
+      soundBtn.addEventListener("click", () => {
+        muted = !muted;
+        soundBtn.textContent = muted ? "Sound: Muted" : "Sound: On";
+      });
+
+      rollBtn.addEventListener("click", handleRoll);
+      cube.addEventListener("click", handleRoll);
+      cube.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleRoll();
+        }
+      });
+
+      renderPlayerInputs();
+    })();
+  </script>
+</body>
+</html>
